@@ -13,12 +13,12 @@
     --paper2:   #EDECEA;
     --ink:      #1A1A18;
     --ink2:     #3D3D3A;
-    --muted:    #9E9B8E;
+    --muted:    #6E6B5F;
     --rule:     #D8D6CE;
     --blue:     #2B4FD8;
     --blue-dim: rgba(43,79,216,0.08);
     --red:      #C0392B;
-    --amber:    #B07D1A;
+    --amber:    #8A6010;
     --green:    #1F7A52;
     --red-dim:  rgba(192,57,43,0.09);
     --amb-dim:  rgba(176,125,26,0.09);
@@ -270,6 +270,8 @@
     border-radius: 0;
     width: 100%;
     max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
     padding: 2rem;
     animation: modalIn 0.18s ease;
     position: relative;
@@ -353,7 +355,7 @@
     width: 16px;
     flex-shrink: 0;
   }
-  .plan-item-body { flex: 1; min-width: 0; }
+  .plan-item-body { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .plan-item-title {
     font-size: 0.875rem;
     font-weight: 600;
@@ -528,6 +530,7 @@
   }
   .cal-day {
     background: var(--paper);
+    min-width: 0;
     min-height: 78px;
     padding: 0.4rem 0.45rem;
     position: relative;
@@ -588,6 +591,14 @@
     color: var(--muted);
   }
   .cal-legend-dot { width: 8px; height: 8px; }
+  @media (max-width: 600px) {
+    .cal-overlay, .plan-overlay { padding: 0.5rem; }
+    .plan-modal  { padding: 1.5rem 1rem; }
+    .cal-modal   { padding: 1rem 0.6rem; }
+    .cal-month-label { min-width: 130px; }
+    .cal-day     { padding: 0.4rem 0.15rem; }
+    .cal-chip    { padding: 0.12rem 0.15rem; text-overflow: clip; }
+  }
 
   /* ── DEADLINE DASHBOARD ── */
   .deadline-dashboard {
@@ -599,6 +610,7 @@
     border-right: none;
   }
   .dl-card {
+    min-width: 0;
     padding: 1rem 1.1rem;
     display: flex;
     align-items: center;
@@ -734,6 +746,7 @@
     position: relative;
     transition: background 0.12s;
     animation: fadeUp 0.2s ease;
+    overflow-wrap: anywhere;
   }
   .task-card:hover { background: var(--paper2); }
   .task-card.done { opacity: 0.5; }
@@ -770,7 +783,7 @@
     border: none;
     cursor: pointer;
     color: var(--muted);
-    padding: 3px;
+    padding: 5px;
     display: flex;
     align-items: center;
     transition: color 0.12s;
@@ -778,6 +791,12 @@
   .icon-btn:hover { color: var(--ink); }
   .icon-btn.done-btn:hover { color: var(--green); }
   .icon-btn.del-btn:hover  { color: var(--red); }
+  /* finger-sized buttons on touch screens */
+  @media (pointer: coarse) {
+    .card-actions { gap: 0; margin: -12px -14px -12px 0; }
+    .done-btn { padding: 14px; }
+    .del-btn  { padding: 15px; }
+  }
 
   .task-subject {
     font-family: 'DM Mono', monospace;
@@ -929,11 +948,11 @@
     </div>
 
     <div class="form-group">
-      <label>Priority</label>
-      <div class="priority-pills">
-        <div class="priority-pill pill-low    active" data-val="low">Low</div>
-        <div class="priority-pill pill-medium"        data-val="medium">Medium</div>
-        <div class="priority-pill pill-high"          data-val="high">High</div>
+      <label id="priority-label">Priority</label>
+      <div class="priority-pills" role="group" aria-labelledby="priority-label">
+        <button type="button" class="priority-pill pill-low    active" data-val="low" aria-pressed="true">Low</button>
+        <button type="button" class="priority-pill pill-medium"        data-val="medium" aria-pressed="false">Medium</button>
+        <button type="button" class="priority-pill pill-high"          data-val="high" aria-pressed="false">High</button>
       </div>
       <input type="hidden" id="f-priority" value="low"/>
       <div class="priority-hint" id="priority-hint"></div>
@@ -942,7 +961,7 @@
     <div class="time-row">
       <div class="form-group">
         <label for="f-due">Due Date</label>
-        <input type="date" id="f-due"/>
+        <input type="date" id="f-due" max="9999-12-31"/>
       </div>
       <div class="form-group">
         <label for="f-hours">Est. Hours</label>
@@ -1042,9 +1061,9 @@
     <div class="toolbar">
       <div class="search-wrap">
         <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input type="text" id="search-input" placeholder="Search assignments…"/>
+        <input type="text" id="search-input" aria-label="Search assignments" placeholder="Search assignments…"/>
       </div>
-      <select class="sort-select" id="sort-select">
+      <select class="sort-select" id="sort-select" aria-label="Sort assignments">
         <option value="added">Sort: Date Added</option>
         <option value="due">Sort: Due Date</option>
         <option value="priority">Sort: Priority</option>
@@ -1061,7 +1080,7 @@
 
 <!-- TONIGHT'S PLAN MODAL -->
 <div class="plan-overlay" id="plan-overlay" onclick="handlePlanOverlayClick(event)">
-  <div class="plan-modal" id="plan-modal">
+  <div class="plan-modal" id="plan-modal" role="dialog" aria-modal="true" aria-label="Study plan">
     <div class="plan-header">
       <div>
         <div class="plan-title">Study Plan</div>
@@ -1084,14 +1103,14 @@
 
 <!-- CALENDAR MODAL -->
 <div class="cal-overlay" id="cal-overlay" onclick="handleCalOverlayClick(event)">
-  <div class="cal-modal" id="cal-modal">
+  <div class="cal-modal" id="cal-modal" role="dialog" aria-modal="true" aria-label="Calendar">
     <div class="cal-header">
       <div class="cal-nav">
-        <button class="cal-nav-btn" onclick="calPrev()">
+        <button class="cal-nav-btn" onclick="calPrev()" title="Previous month">
           <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
         </button>
         <div class="cal-month-label" id="cal-month-label"></div>
-        <button class="cal-nav-btn" onclick="calNext()">
+        <button class="cal-nav-btn" onclick="calNext()" title="Next month">
           <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
         </button>
       </div>
@@ -1109,19 +1128,53 @@
   </div>
 </div>
 
-<div id="toast">✓ Assignment added!</div>
+<div id="toast" role="status">✓ Assignment added!</div>
 
 <script>
   // ── DATA ──────────────────────────────────────────────────────────────────
-  let tasks = JSON.parse(localStorage.getItem('studydesk_tasks') || '[]');
+  let tasks = [];
+  let okToSave = true; // false only if unreadable data couldn't be copied somewhere safe first
   let activeFilter = 'all';
   let activeSort   = 'added';
   let searchQuery  = '';
 
   const PRIORITY_ORDER = { high: 0, medium: 1, low: 2 };
 
-  function save() {
-    localStorage.setItem('studydesk_tasks', JSON.stringify(tasks));
+  // Read the saved list. Called again before every change, so a second open tab
+  // can't overwrite newer work with its old copy.
+  function load() {
+    let raw;
+    try { raw = localStorage.getItem('studydesk_tasks'); }
+    catch (e) { return; } // storage blocked: keep what's on screen
+
+    okToSave = true;
+    let list = null;
+    try { list = JSON.parse(raw || '[]') || []; } catch (e) {}
+    tasks = Array.isArray(list) ? list.filter(t => t && typeof t.title === 'string' && t.priority in PRIORITY_ORDER) : [];
+
+    // Something couldn't be read: put the original text aside before anything saves over it
+    if (!Array.isArray(list) || tasks.length !== list.length) {
+      const copy = 'studydesk_unreadable_' + Date.now();
+      try {
+        localStorage.setItem(copy, raw);
+        localStorage.setItem('studydesk_tasks', JSON.stringify(tasks));
+        alert('Some saved assignments could not be read. A copy is kept in this browser\'s storage as "' + copy + '".');
+      } catch (e) { okToSave = false; }
+    }
+  }
+
+  // Save a new list. If the browser refuses, say so and leave the old list as it was.
+  function save(list) {
+    try {
+      if (!okToSave) throw new Error('storage full');
+      localStorage.setItem('studydesk_tasks', JSON.stringify(list));
+    }
+    catch (e) {
+      alert('Not saved! This browser\'s storage is full or blocked, so that change was not kept.');
+      return false;
+    }
+    tasks = list;
+    return true;
   }
 
   function addTask() {
@@ -1136,26 +1189,31 @@
       notes:    document.getElementById('f-notes').value.trim(),
       priority: document.getElementById('f-priority').value,
       due:      document.getElementById('f-due').value,
-      hours:    parseFloat(document.getElementById('f-hours').value) || null,
+      hours:    Math.max(parseFloat(document.getElementById('f-hours').value) || 0, 0) || null,
       type:     document.getElementById('f-type').value,
       done:     false,
       added:    Date.now()
     };
-    tasks.unshift(task);
-    save();
+    load();
+    if (!save([task, ...tasks])) return;
     resetForm();
     render();
     showToast('Assignment added!');
   }
 
   function toggleDone(id) {
-    const t = tasks.find(t => t.id === id);
-    if (t) { t.done = !t.done; save(); render(); }
+    load();
+    save(tasks.map(t => t.id === id ? { ...t, done: !t.done } : t));
+    render();
+    const btn = document.querySelector('#card-' + id + ' .done-btn');
+    if (btn) btn.focus(); // render() rebuilt the cards, so put keyboard users back where they were
   }
 
   function deleteTask(id) {
-    tasks = tasks.filter(t => t.id !== id);
-    save();
+    const t = tasks.find(t => t.id === id);
+    if (t && !confirm('Delete "' + t.title + '"?')) return;
+    load();
+    save(tasks.filter(t => t.id !== id));
     render();
   }
 
@@ -1165,6 +1223,8 @@
     });
     document.getElementById('f-type').value = '';
     setPriority('low');
+    priorityPicked = false;
+    updatePriorityHint();
   }
 
   // ── FILTER + SORT + SEARCH ────────────────────────────────────────────────
@@ -1292,7 +1352,7 @@
     return '<div class="task-card pri-' + t.priority + (t.done ? ' done' : '') + '" id="card-' + t.id + '">' +
       '<div class="card-top">' +
         '<div>' +
-          (t.subject ? '<div class="task-subject">' + esc(t.subject) + (t.type ? ' · ' + esc(t.type) : '') + '</div>' : '') +
+          (t.subject || t.type ? '<div class="task-subject">' + esc([t.subject, t.type].filter(Boolean).join(' · ')) + '</div>' : '') +
           '<div class="task-title">' + esc(t.title) + '</div>' +
         '</div>' +
         '<div class="card-actions">' +
@@ -1335,10 +1395,12 @@
     document.getElementById('f-priority').value = val;
     document.querySelectorAll('.priority-pill').forEach(p => {
       p.classList.toggle('active', p.dataset.val === val);
+      p.setAttribute('aria-pressed', p.dataset.val === val);
     });
   }
+  let priorityPicked = false; // true once you choose one yourself, so the suggestion won't replace it
   document.querySelectorAll('.priority-pill').forEach(p => {
-    p.addEventListener('click', () => setPriority(p.dataset.val));
+    p.addEventListener('click', () => { priorityPicked = true; setPriority(p.dataset.val); });
   });
 
   // ── FILTER BUTTONS ────────────────────────────────────────────────────────
@@ -1403,10 +1465,13 @@
     calMonth = now.getMonth();
     renderCalendar();
     document.getElementById('cal-overlay').classList.add('open');
+    document.querySelector('#cal-modal .cal-close').focus();
     document.body.style.overflow = 'hidden';
   }
   function closeCalendar() {
+    if (!document.getElementById('cal-overlay').classList.contains('open')) return;
     document.getElementById('cal-overlay').classList.remove('open');
+    document.querySelector('#btn-calendar').focus();
     document.body.style.overflow = '';
   }
   function handleCalOverlayClick(e) {
@@ -1452,8 +1517,8 @@
       const extra = dayTasks.length - maxShow;
 
       const chips = dayTasks.slice(0, maxShow).map(t => {
-        const label = (t.subject ? t.subject + ': ' : '') + t.title;
-        return '<span class="cal-chip pri-' + t.priority + (t.done ? ' is-done' : '') + '" title="' + label.replace(/"/g,'&quot;') + '">' + label + '</span>';
+        const label = esc((t.subject ? t.subject + ': ' : '') + t.title);
+        return '<span class="cal-chip pri-' + t.priority + (t.done ? ' is-done' : '') + '" title="' + label + '">' + label + '</span>';
       }).join('');
 
       html += '<div class="cal-day' + (isToday ? ' is-today' : '') + '">' +
@@ -1496,7 +1561,8 @@
     // score: lower days left + more hours + heavier type = higher urgency
     const urgency = (tw * hours) / Math.max(daysLeft, 0.5);
 
-    if (daysLeft <= 0)    return { level: 'high',   reason: 'Already overdue!' };
+    if (daysLeft < 0)     return { level: 'high',   reason: 'Already overdue!' };
+    if (daysLeft === 0)   return { level: 'high',   reason: 'Due today' };
     if (daysLeft === 1)   return { level: 'high',   reason: 'Due tomorrow' };
     if (urgency >= 2)     return { level: 'high',   reason: 'Heavy workload due soon' };
     if (urgency >= 0.8)   return { level: 'medium', reason: 'Moderate effort needed in time' };
@@ -1518,7 +1584,7 @@
       '<span class="hint-' + s.level + '">Suggested: ' + labels[s.level] + '</span>' +
       '<span style="color:var(--muted);font-weight:400"> — ' + s.reason + '</span>';
     // auto-apply suggestion
-    setPriority(s.level);
+    if (!priorityPicked) setPriority(s.level);
   }
 
   // ── TONIGHT'S PLAN ────────────────────────────────────────────────────────
@@ -1526,11 +1592,14 @@
 
   function openPlan() {
     document.getElementById('plan-overlay').classList.add('open');
+    document.querySelector('#plan-modal .cal-close').focus();
     document.body.style.overflow = 'hidden';
     renderPlan();
   }
   function closePlan() {
+    if (!document.getElementById('plan-overlay').classList.contains('open')) return;
     document.getElementById('plan-overlay').classList.remove('open');
+    document.querySelector('.btn-plan').focus();
     document.body.style.overflow = '';
   }
   function handlePlanOverlayClick(e) {
@@ -1613,7 +1682,8 @@
         t.type    || '',
         dueLabel
       ].filter(Boolean).join(' · ');
-      const reason = s.daysLeft <= 0 ? 'Urgent — past due!' :
+      const reason = s.daysLeft < 0 ? 'Urgent — past due!' :
+        s.daysLeft === 0 ? 'Urgent — due today' :
         s.score >= 5  ? 'Top priority — due very soon' :
         s.score >= 2  ? 'High urgency this period' :
         s.score >= 0.8? 'Moderate urgency' : 'Worth getting ahead on';
@@ -1633,7 +1703,16 @@
       '<span>Total: <strong>' + formatHours(totalH) + '</strong></span>';
   }
 
+  // ── KEEP UP TO DATE ───────────────────────────────────────────────────────
+  // Another tab saved something, you came back to this tab, or midnight passed
+  let shownDay = new Date().toDateString();
+  function refresh() { shownDay = new Date().toDateString(); load(); render(); }
+  window.addEventListener('storage', e => { if (e.key === 'studydesk_tasks' || e.key === null) refresh(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+  setInterval(() => { if (new Date().toDateString() !== shownDay) refresh(); }, 60000);
+
   // ── INIT ──────────────────────────────────────────────────────────────────
+  load();
   render();
 </script>
 </body>
